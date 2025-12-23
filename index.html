@@ -1,0 +1,2046 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spread Code - 프론트엔드 학습 플랫폼 (통합본)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Canvas now covers full screen */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #000000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #000000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: #cccccc;
+        }
+
+        .nav-link.active {
+            color: #ffffff;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #ffffff;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .progress-container {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid #00FF41;
+            margin-bottom: 2rem;
+        }
+
+        /* Changed title to white */
+        .progress-container h2 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #00FF41;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00FF41;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+            font-weight: bold;
+            transition: width 0.5s ease;
+            min-width: 50px;
+        }
+
+        /* Changed progress text to white */
+        .progress-text {
+            text-align: center;
+            margin-top: 1rem;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .days-container {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid #00FF41;
+        }
+
+        /* Changed welcome message text to white */
+        .welcome-message {
+            text-align: center;
+            padding: 3rem;
+            color: #ffffff;
+        }
+
+        .welcome-message h1 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .welcome-message p {
+            color: #ffffff;
+        }
+
+        /* Changed day card text to white, border stays #00FF41 */
+        .day-card {
+            background: #000000;
+            color: #ffffff;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #00FF41;
+        }
+
+        .day-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.3);
+            border-color: #00FF41;
+        }
+
+        .day-card.completed {
+            background: rgba(0, 255, 65, 0.1);
+            border-color: #00FF41;
+        }
+
+        .day-card h3 {
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .day-card p {
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        .completed-badge {
+            display: inline-block;
+            background: #00FF41;
+            color: #000000;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .day-detail {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid #00FF41;
+        }
+
+        .back-btn {
+            background: #00FF41;
+            color: #000000;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #00cc33;
+            transform: translateX(-5px);
+        }
+
+        /* Changed all day content text to white */
+        .day-content h1 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .day-content h2 {
+            color: #ffffff;
+            margin: 2rem 0 1rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #00FF41;
+        }
+
+        .day-content h3 {
+            color: #ffffff;
+            margin: 1.5rem 0 0.8rem 0;
+        }
+
+        .day-content p {
+            color: #ffffff;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .day-content ul, .day-content ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .day-content li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+
+        .day-content pre {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .day-content code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #d63384;
+        }
+
+        .code-block-container {
+            position: relative;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #1e1e1e;
+        }
+
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2d2d2d;
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid #3e3e3e;
+        }
+
+        .code-block-language {
+            color: #858585;
+            font-size: 0.9rem;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .code-block-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .code-action-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #cccccc;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .code-action-btn:hover {
+            background: #3e3e3e;
+            border-color: #667eea;
+            color: #ffffff;
+        }
+
+        .code-action-btn.copied {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+        }
+
+        .code-block-content {
+            max-height: 500px;
+            overflow-y: auto;
+            transition: max-height 0.3s ease;
+        }
+
+        .code-block-content.collapsed {
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .code-block-content pre {
+            background: #1e1e1e !important;
+            color: #d4d4d4 !important;
+            padding: 1.5rem !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border: none !important;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+            font-size: 0.95rem !important;
+            line-height: 1.6 !important;
+            overflow-x: auto;
+        }
+
+        .code-block-content pre code {
+            color: #d4d4d4 !important;
+            background: transparent !important;
+        }
+
+        .code-block-content .keyword { color: #569cd6; }
+        .code-block-content .string { color: #ce9178; }
+        .code-block-content .comment { color: #6a9955; font-style: italic; }
+        .code-block-content .function { color: #dcdcaa; }
+        .code-block-content .number { color: #b5cea8; }
+
+        .complete-day-btn {
+            background: #00FF41;
+            color: #000000;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .complete-day-btn:hover {
+            background: #00cc33;
+            transform: scale(1.05);
+        }
+
+        .complete-day-btn.completed {
+            background: #00cc33;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav {
+                gap: 1rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .main-content {
+                padding: 0 1rem;
+            }
+
+            .progress-container,
+            .days-container,
+            .day-detail {
+                padding: 1.5rem;
+            }
+
+            .day-card {
+                padding: 1rem;
+            }
+
+            .day-card h3 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-canvas"></canvas>
+
+    <header class="header">
+        <div class="header-container">
+            <div class="logo" onclick="goToHome()">Spread code</div>
+            <nav class="nav">
+                <a class="nav-link" data-week="1">Week 1</a>
+                <a class="nav-link" data-week="2">Week 2</a>
+                <a class="nav-link" data-week="3">Week 3</a>
+                <a class="nav-link" data-week="4">Week 4</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="progress-container">
+            <h2>학업 성취도</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            <p class="progress-text" id="progressText">진행률: 0%</p>
+        </div>
+
+        <div class="days-container" id="daysContainer">
+            <div class="welcome-message">
+                <h1>프론트엔드 학습 플랫폼에 오신 것을 환영합니다!</h1>
+                <p>위의 Week 메뉴를 선택하여 학습을 시작하세요.</p>
+            </div>
+        </div>
+
+        <div class="day-detail" id="dayDetail" style="display: none;">
+            <button class="back-btn" id="backBtn">← 목록으로 돌아가기</button>
+            <div class="day-content" id="dayContent"></div>
+        </div>
+    </main>
+
+    <script>
+        const curriculum = {
+    1: { // Week 1
+        title: "HTML & CSS 기초",
+        days: [
+            {
+                id: 1,
+                title: "Day 1 — HTML 기본 구조 & 주요 태그",
+                description: "문서 선언, 구조, 주요 태그 학습",
+                content: {
+                    theory: `문서 선언: <!DOCTYPE html> - 브라우저가 HTML5 표준으로 해석하도록 지시
+문서 구조: <html>, <head>, <body>로 구성
+주요 태그:
+  - <h1>~<h6>: 제목 계층 (SEO/접근성 고려)
+  - <p>: 문단
+  - <img>: 이미지 (alt 속성 필수)
+  - <a>: 하이퍼링크
+  - <ul>, <ol>, <li>: 목록`,
+                    example: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>홍길동의 자기소개</title>
+</head>
+<body>
+  <h1>안녕하세요, 홍길동입니다</h1>
+  <p>전기공학을 전공하고 있으며, 웹 개발에 관심이 많습니다.</p>
+  
+  <h2>관심 분야</h2>
+  <ul>
+    <li>프론트엔드 개발</li>
+    <li>UI/UX 디자인</li>
+    <li>반응형 웹</li>
+  </ul>
+  
+  <h2>연락처</h2>
+  <p>이메일: <a href="mailto:hong@example.com">hong@example.com</a></p>
+  <img src="profile.jpg" alt="홍길동 프로필 사진" width="200">
+</body>
+</html>`,
+                    exercises: [
+                        "자신의 이름으로 자기소개 페이지 만들기",
+                        "최소 3개의 제목, 2개의 문단, 1개의 이미지, 1개의 목록 포함",
+                        "외부 링크 2개 이상 추가"
+                    ]
+                }
+            },
+            {
+                id: 2,
+                title: "Day 2 — 시맨틱 태그",
+                description: "의미를 명확히 하는 시맨틱 태그 학습",
+                content: {
+                    theory: `시맨틱 태그: 의미를 명확히 하여 접근성·SEO·유지보수 향상
+주요 태그:
+  - <header>: 페이지/섹션 소개부
+  - <nav>: 내비게이션
+  - <main>: 핵심 콘텐츠 (문서당 1개)
+  - <section>: 주제별 구획
+  - <article>: 독립적 콘텐츠
+  - <aside>: 보조 콘텐츠
+  - <footer>: 하단 정보`,
+                    example: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>홍길동의 블로그</title>
+</head>
+<body>
+  <header>
+    <h1>홍길동의 기술 블로그</h1>
+    <nav>
+      <ul>
+        <li><a href="#home">홈</a></li>
+        <li><a href="#about">소개</a></li>
+        <li><a href="#blog">블로그</a></li>
+        <li><a href="#contact">연락처</a></li>
+      </ul>
+    </nav>
+  </header>
+  
+  <main>
+    <section id="about">
+      <h2>소개</h2>
+      <p>웹 개발을 배우고 있는 홍길동입니다.</p>
+    </section>
+    
+    <section id="blog">
+      <h2>최근 글</h2>
+      <article>
+        <h3>HTML 시맨틱 태그의 중요성</h3>
+        <p>시맨틱 태그를 사용하면 웹 접근성이 향상됩니다...</p>
+        <time datetime="2025-01-15">2025년 1월 15일</time>
+      </article>
+      
+      <article>
+        <h3>CSS 박스 모델 이해하기</h3>
+        <p>박스 모델은 레이아웃의 기초입니다...</p>
+        <time datetime="2025-01-10">2025년 1월 10일</time>
+      </article>
+    </section>
+    
+    <aside>
+      <h3>인기 글</h3>
+      <ul>
+        <li><a href="#">Flexbox 완전 정복</a></li>
+        <li><a href="#">JavaScript 비동기 처리</a></li>
+      </ul>
+    </aside>
+  </main>
+  
+  <footer>
+    <p>&copy; 2025 홍길동. All rights reserved.</p>
+  </footer>
+</body>
+</html>`,
+                    exercises: [
+                        "Day 1의 페이지를 시맨틱 태그로 리팩토링",
+                        "header, nav, main, footer 구조 적용",
+                        "article을 사용한 블로그 글 2개 작성"
+                    ]
+                }
+            },
+            {
+                id: 3,
+                title: "Day 3 — CSS 기본 문법, 선택자, 박스 모델",
+                description: "CSS 기초와 박스 모델 이해",
+                content: {
+                    theory: `CSS 문법: selector { property: value; }
+선택자: 태그, 클래스(.), 아이디(#), 자손, 자식(>), 속성, 의사 클래스
+박스 모델: content → padding → border → margin
+box-sizing: border-box로 설정하면 계산 편리`,
+                    example: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>박스 모델 예제</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      color: #333;
+    }
+    
+    .container {
+      width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    
+    h1 {
+      font-size: 2rem;
+      color: #2c3e50;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #3498db;
+    }
+    
+    .card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    
+    .card:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-color: #3498db;
+    }
+    
+    .button {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #3498db;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    
+    .button:hover {
+      background: #2980b9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>홍길동의 프로젝트</h1>
+    
+    <div class="card">
+      <h2>프로젝트 1: 포트폴리오 사이트</h2>
+      <p>반응형 웹 디자인을 적용한 개인 포트폴리오입니다.</p>
+      <a href="#" class="button">자세히 보기</a>
+    </div>
+    
+    <div class="card">
+      <h2>프로젝트 2: Todo 앱</h2>
+      <p>로컬 스토리지을 활용한 할 일 관리 애플리케이션입니다.</p>
+      <a href="#" class="button">자세히 보기</a>
+    </div>
+  </div>
+</body>
+</html>`,
+                    exercises: [
+                        "개발자 도구로 박스 모델 확인",
+                        "카드 컴포넌트 3개 만들기",
+                        "hover 효과 추가"
+                    ]
+                }
+            },
+            {
+                id: 4,
+                title: "Day 4 — Flexbox 완전정복",
+                description: "Flexbox로 효율적인 레이아웃 구성",
+                content: {
+                    theory: `Flexbox: 1차원 레이아웃 (행 또는 열)
+컨테이너 속성: display: flex, flex-direction, justify-content, align-items
+아이템 속성: flex-grow, flex-shrink, flex-basis`,
+                    example: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Flexbox 예제</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: #2c3e50;
+      color: white;
+    }
+    
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    
+    .nav {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+    
+    .nav a {
+      color: white;
+      text-decoration: none;
+    }
+    
+    .hero {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 400px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+    }
+    
+    .card-container {
+      display: flex;
+      gap: 20px;
+      padding: 40px;
+      flex-wrap: wrap;
+    }
+    
+    .card {
+      flex: 1 1 250px;
+      padding: 30px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      text-align: center;
+    }
+    
+    .footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      background: #34495e;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">홍길동</div>
+    <ul class="nav">
+      <li><a href="#">홈</a></li>
+      <li><a href="#">포트폴리오</a></li>
+      <li><a href="#">블로그</a></li>
+      <li><a href="#">연락처</a></li>
+    </ul>
+  </header>
+  
+  <div class="hero">
+    <div>
+      <h1>안녕하세요, 홍길동입니다</h1>
+      <p>웹 개발자를 꿈꾸는 학생입니다</p>
+    </div>
+  </div>
+  
+  <div class="card-container">
+    <div class="card">
+      <h3>🎨 디자인</h3>
+      <p>사용자 중심의 UI/UX 디자인</p>
+    </div>
+    <div class="card">
+      <h3>💻 개발</h3>
+      <p>최신 웹 기술 스택 활용</p>
+    </div>
+    <div class="card">
+      <h3>🚀 최적화</h3>
+      <p>성능과 접근성 개선</p>
+    </div>
+  </div>
+  
+  <footer class="footer">
+    <p>&copy; 2025 홍길동. All rights reserved.</p>
+  </footer>
+</body>
+</html>`,
+                    exercises: [
+                        "네비게이션 바를 Flexbox로 구현",
+                        "카드 레이아웃 만들기 (3단 → 반응형 2단 → 1단)",
+                        "수직/수평 중앙 정렬 연습"
+                    ]
+                }
+            },
+            {
+                id: 5,
+                title: "Day 5 — CSS Grid로 전체 페이지 레이아웃 구성",
+                description: "CSS Grid로 2차원 레이아웃 만들기",
+                content: {
+                    theory: `CSS Grid: 2차원 레이아웃 (행 + 열)
+주요 속성: grid-template-columns, grid-template-rows, gap, grid-column, grid-row
+영역 정의: grid-template-areas로 시각적 레이아웃 구성`,
+                    example: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Grid 레이아웃</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+    
+    .grid-container {
+      display: grid;
+      grid-template-columns: 200px 1fr 200px;
+      grid-template-rows: auto 1fr auto;
+      gap: 20px;
+      min-height: 100vh;
+      padding: 20px;
+      grid-template-areas:
+        "header header header"
+        "sidebar content aside"
+        "footer footer footer";
+    }
+    
+    .header {
+      grid-area: header;
+      background: #3498db;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .sidebar {
+      grid-area: sidebar;
+      background: #ecf0f1;
+      padding: 20px;
+    }
+    
+    .content {
+      grid-area: content;
+      background: white;
+      padding: 30px;
+      border: 1px solid #ddd;
+    }
+    
+    .aside {
+      grid-area: aside;
+      background: #ecf0f1;
+      padding: 20px;
+    }
+    
+    .footer {
+      grid-area: footer;
+      background: #2c3e50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .gallery-item {
+      aspect-ratio: 1;
+      background: #3498db;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-container">
+    <header class="header">
+      <h1>홍길동의 대시보드</h1>
+    </header>
+    
+    <nav class="sidebar">
+      <h3>메뉴</h3>
+      <ul>
+        <li><a href="#">대시보드</a></li>
+        <li><a href="#">프로젝트</a></li>
+        <li><a href="#">설정</a></li>
+      </ul>
+    </nav>
+    
+    <main class="content">
+      <h2>최근 프로젝트</h2>
+      <p>진행 중인 프로젝트 현황입니다.</p>
+      
+      <div class="gallery">
+        <div class="gallery-item">1</div>
+        <div class="gallery-item">2</div>
+        <div class="gallery-item">3</div>
+        <div class="gallery-item">4</div>
+        <div class="gallery-item">5</div>
+        <div class="gallery-item">6</div>
+      </div>
+    </main>
+    
+    <aside class="aside">
+      <h3>알림</h3>
+      <p>새로운 메시지가 3개 있습니다.</p>
+    </aside>
+    
+    <footer class="footer">
+      <p>&copy; 2025 홍길동</p>
+    </footer>
+  </div>
+</body>
+</html>`,
+                    exercises: [
+                        "3단 레이아웃 구현 (헤더, 사이드바, 메인, 푸터)",
+                        "갤러리 그리드 만들기",
+                        "grid-template-areas 사용해보기"
+                    ]
+                }
+            },
+            {
+                id: 6,
+                title: "Day 6 — 반응형 디자인",
+                description: "다양한 기기에 대응하는 반응형 웹 만들기",
+                content: {
+                    theory: `반응형 단위: rem, em, vw, vh, %
+미디어쿼리: @media (max-width: 768px)
+모바일 우선 설계: 작은 화면부터 시작, min-width로 확장`,
+                    example: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반응형 페이지</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --primary: #3498db;
+      --text: #333;
+      --bg: #fff;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 3rem);
+      margin-bottom: 1rem;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .container {
+        padding: 2rem;
+      }
+    }
+    
+    .card {
+      padding: 1.5rem;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      transition: transform 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .button {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      transition: background 0.3s;
+    }
+    
+    .button:hover {
+      background: #2980b9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>홍길동의 포트폴리오</h1>
+    <p>다양한 디바이스에서 최적화된 경험을 제공합니다.</p>
+    
+    <div class="grid">
+      <div class="card">
+        <h3>프로젝트 A</h3>
+        <p>반응형 웹사이트 제작</p>
+        <a href="#" class="button">자세히</a>
+      </div>
+      
+      <div class="card">
+        <h3>프로젝트 B</h3>
+        <p>모바일 앱 UI 디자인</p>
+        <a href="#" class="button">자세히</a>
+      </div>
+      
+      <div class="card">
+        <h3>프로젝트 C</h3>
+        <p>대시보드 개발</p>
+        <a href="#" class="button">자세히</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`,
+                    exercises: [
+                        "모바일(1단) → 태블릿(2단) → 데스크탑(3단) 그리드",
+                        "clamp() 함수로 유동 폰트 크기 적용",
+                        "개발자 도구로 다양한 화면 크기 테스트"
+                    ]
+                }
+            },
+            {
+                id: 7,
+                title: "Day 7 — 복습 및 Mini Project 1: 반응형 자기소개 페이지",
+                description: "Week 1에서 배운 내용을 종합한 프로젝트",
+                content: {
+                    theory: `프로젝트 구성: header, hero, about, skills, projects, contact, footer
+접근성: alt 텍스트, 시맨틱 태그, 키보드 네비게이션
+성능: 이미지 최적화, CSS 최소화`,
+                    example: "시맨틱 태그, Flexbox/Grid, 반응형 디자인을 모두 활용한 완성된 자기소개 페이지",
+                    exercises: [
+                        "완성된 페이지를 다양한 화면 크기에서 테스트",
+                        "Lighthouse로 접근성/성능 점수 확인",
+                        "Git에 커밋하고 배포"
+                    ]
+                }
+            }
+        ]
+    },
+    2: { // Week 2
+        title: "JavaScript 기초",
+        days: [
+            {
+                id: 8,
+                title: "Day 8 — JavaScript: 변수, 자료형, 조건문, 반복문",
+                description: "JavaScript 기본 문법 익히기",
+                content: {
+                    theory: `변수: let(재할당 가능), const(상수)
+자료형: number, string, boolean, null, undefined, object
+조건문: if/else, 삼항 연산자, switch
+반복문: for, while, forEach`,
+                    example: `const name = '홍길동';
+let age = 25;
+let isStudent = true;
+
+// 조건문
+function checkAge(age) {
+  if (age >= 20) {
+    return '성인입니다';
+  } else if (age >= 13) {
+    return '청소년입니다';
+  } else {
+    return '어린이입니다';
+  }
+}
+
+// 삼항 연산자
+const status = isStudent ? '학생' : '직장인';
+
+// 반복문 - for
+function printNumbers() {
+  let result = '';
+  for (let i = 1; i <= 5; i++) {
+    result += i + ' ';
+  }
+  return result;
+}
+
+// 배열 반복 - forEach
+const fruits = ['사과', '바나나', '오렌지'];
+function listFruits() {
+  let list = '';
+  fruits.forEach((fruit, index) => {
+    list += \`\${index + 1}. \${fruit}<br>\`;
+  });
+  return list;
+}`,
+                    exercises: [
+                        "간단한 계산기 만들기 (사칙연산)",
+                        "1~100까지 짝수만 출력하기",
+                        "배열의 합계 구하기"
+                    ]
+                }
+            },
+            {
+                id: 9,
+                title: "Day 9 — 함수, 객체, 배열, ES6 문법",
+                description: "현대적인 JavaScript 문법 학습",
+                content: {
+                    theory: `함수: 일반 함수 vs 화살표 함수
+배열 메서드: map, filter, reduce, find
+객체: 프로퍼티, 메서드, 구조 분해, 전개 연산자
+템플릿 리터럴: 백틱과 \${}`,
+                    example: `// 화살표 함수
+const add = (a, b) => a + b;
+
+// 객체
+const person = {
+  name: '김철수',
+  age: 30,
+  greet() {
+    console.log(\`안녕하세요, \${this.name}입니다.\`);
+  }
+};
+
+// 배열 메서드
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(n => n * 2);
+const filtered = numbers.filter(n => n > 2);
+const sum = numbers.reduce((acc, cur) => acc + cur, 0);`,
+                    exercises: [
+                        "학생 배열에서 평균 점수 구하기",
+                        "제품 목록에서 가격순 정렬",
+                        "객체 배열을 map으로 변환"
+                    ]
+                }
+            },
+            {
+                id: 10,
+                title: "Day 10 — DOM 접근 및 조작",
+                description: "JavaScript로 HTML 요소 제어하기",
+                content: {
+                    theory: `DOM 선택: querySelector, querySelectorAll, getElementById
+요소 조작: textContent, innerHTML, classList
+속성 제어: setAttribute, getAttribute
+요소 생성/삭제: createElement, appendChild, remove`,
+                    example: `// 요소 선택
+const button = document.querySelector('#myButton');
+const list = document.querySelector('#myList');
+
+// 이벤트 리스너
+button.addEventListener('click', () => {
+  const item = document.createElement('li');
+  item.textContent = '새 항목';
+  list.appendChild(item);
+});
+
+// 스타일 변경
+button.style.backgroundColor = 'blue';`,
+                    exercises: [
+                        "동적으로 카드 추가/삭제",
+                        "클래스 토글로 스타일 변경",
+                        "요소의 속성 읽기/쓰기"
+                    ]
+                }
+            },
+            {
+                id: 11,
+                title: "Day 11 — 이벤트 리스너 & 폼 입력 처리",
+                description: "사용자 입력 처리와 유효성 검증",
+                content: {
+                    theory: `이벤트 등록: addEventListener
+폼 제출: e.preventDefault()로 기본 동작 막기
+입력 검증: 정규표현식, 빈칸 체크
+실시간 검증: input 이벤트`,
+                    example: `const form = document.getElementById('signupForm');
+const username = document.getElementById('username');
+const email = document.getElementById('email');
+
+function validateUsername() {
+  const value = username.value.trim();
+  if (value.length < 2) {
+    username.classList.add('error');
+    return false;
+  }
+  username.classList.add('success');
+  return true;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (validateUsername() && validateEmail()) {
+    console.log('폼 제출 성공!');
+  }
+});`,
+                    exercises: [
+                        "로그인 폼 만들기",
+                        "실시간 글자 수 카운터",
+                        "비밀번호 강도 체크"
+                    ]
+                }
+            },
+            {
+                id: 12,
+                title: "Day 12 — LocalStorage, JSON 저장",
+                description: "브라우저에 데이터 저장하기",
+                content: {
+                    theory: `LocalStorage: 브라우저 로컬 저장소 (문자열만 저장)
+JSON: JSON.stringify(), JSON.parse()
+CRUD: Create, Read, Update, Delete`,
+                    example: `// 저장
+localStorage.setItem('user', JSON.stringify({ name: '홍길동' }));
+
+// 불러오기
+const user = JSON.parse(localStorage.getItem('user'));
+
+// 삭제
+localStorage.removeItem('user');
+
+// 전체 삭제
+localStorage.clear();`,
+                    exercises: [
+                        "메모장 앱 만들기",
+                        "장바구니 데이터 저장",
+                        "설정 값 저장 (다크모드 등)"
+                    ]
+                }
+            },
+            {
+                id: 13,
+                title: "Day 13 — Fetch API, async/await",
+                description: "비동기 처리와 API 통신",
+                content: {
+                    theory: `Fetch API: HTTP 요청을 위한 브라우저 내장 API
+async/await: 비동기 처리를 동기적으로 작성
+에러 처리: try-catch, response.ok 체크
+CORS: 서버에서 허용 필요`,
+                    example: `// Fetch API
+async function getUsers() {
+  try {
+    const response = await fetch('https://jsonplaceholder.typicode.com/users');
+    const users = await response.json();
+    console.log(users);
+  } catch (error) {
+    console.error('에러:', error);
+  }
+}
+
+getUsers();`,
+                    exercises: [
+                        "다른 공개 API 사용해보기 (JSONPlaceholder 등)",
+                        "여러 API 동시 호출 (Promise.all)",
+                        "재시도 로직 구현"
+                    ]
+                }
+            },
+            {
+                id: 14,
+                title: "Day 14 — 복습 및 Mini Project 2: 날씨 앱 완성",
+                description: "Week 2의 모든 내용을 통합한 프로젝트",
+                content: {
+                    theory: `프로젝트 통합: API 연동 + LocalStorage + 반응형
+디바운스: 입력 지연 처리로 API 호출 최적화
+에러 처리: 네트워크 오류, 타임아웃 처리`,
+                    example: "API 연동, LocalStorage, 이벤트 처리를 모두 활용한 완성된 날씨 앱",
+                    exercises: [
+                        "API 데이터 화면에 렌더링하기",
+                        "LocalStorage로 데이터 저장하기",
+                        "에러 및 로딩 처리하기",
+                        "반응형 UI 완성하기"
+                    ]
+                }
+            }
+        ]
+    },
+    3: { // Week 3
+        title: "React 기초",
+        days: [
+            {
+                id: 15,
+                title: "Day 15 — React 설치, JSX 이해",
+                description: "React 시작하기",
+                content: {
+                    theory: `React: UI를 컴포넌트 단위로 구성하는 라이브러리
+Vite: 빠른 개발 서버와 빌드 도구
+JSX: JavaScript + XML, React 엘리먼트 생성`,
+                    example: `// App.jsx
+function App() {
+  const name = '홍길동';
+  const age = 25;
+  const skills = ['HTML', 'CSS', 'JavaScript', 'React'];
+  
+  return (
+    <div className="app">
+      <h1>안녕하세요, {name}입니다</h1>
+      <p>나이: {age}살</p>
+      <ul>
+        {skills.map((skill, index) => (
+          <li key={index}>{skill}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;`,
+                    exercises: [
+                        "Hello World 컴포넌트 만들기",
+                        "props로 데이터 전달",
+                        "조건부 렌더링 연습"
+                    ]
+                }
+            },
+            {
+                id: 16,
+                title: "Day 16 — Props, State, 이벤트 핸들링",
+                description: "React의 핵심 개념 이해하기",
+                content: {
+                    theory: `Props: 부모에서 자식으로 데이터 전달 (읽기 전용)
+State: 컴포넌트 내부 상태 (useState)
+이벤트: onClick, onChange 등`,
+                    example: `import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  
+  return (
+    <div>
+      <p>카운트: {count}</p>
+      <button onClick={() => setCount(count + 1)}>증가</button>
+      <button onClick={() => setCount(count - 1)}>감소</button>
+    </div>
+  );
+}`,
+                    exercises: [
+                        "입력 폼 만들기 (제어 컴포넌트)",
+                        "토글 버튼 구현",
+                        "여러 상태 관리하기"
+                    ]
+                }
+            },
+            {
+                id: 17,
+                title: "Day 17 — useState / useEffect",
+                description: "React Hooks 마스터하기",
+                content: {
+                    theory: `useState: 상태 관리 Hook
+useEffect: 사이드 이펙트 처리 (API 호출, 구독 등)
+의존성 배열: 빈 배열 [], 특정 값 [value]`,
+                    example: `import { useState, useEffect } from 'react';
+
+function Users() {
+  const [users, setUsers] = useState([]);
+  
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then(res => res.json())
+      .then(data => setUsers(data));
+  }, []);
+  
+  return (
+    <ul>
+      {users.map(u => <li key={u.id}>{u.name}</li>)}
+    </ul>
+  );
+}`,
+                    exercises: [
+                        "API에서 데이터 가져오기",
+                        "의존성 배열 실습하기",
+                        "cleanup 함수 사용하기"
+                    ]
+                }
+            },
+            {
+                id: 18,
+                title: "Day 18 — 컴포넌트 분리",
+                description: "재사용 가능한 컴포넌트 만들기",
+                content: {
+                    theory: `단일 책임 원칙: 한 컴포넌트는 하나의 역할
+재사용성: 공통 UI를 컴포넌트로 분리
+Props drilling: 깊은 단계의 props 전달 문제`,
+                    example: `function Card({ title, children }) {
+  return (
+    <div className="card">
+      <h3>{title}</h3>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <div>
+      <Card title="카드1">내용1</Card>
+      <Card title="카드2">내용2</Card>
+    </div>
+  );
+}`,
+                    exercises: [
+                        "네비게이션 컴포넌트 분리",
+                        "폼 입력 컴포넌트 만들기",
+                        "모달 컴포넌트 구현"
+                    ]
+                }
+            },
+            {
+                id: 19,
+                title: "Day 19 — React Router",
+                description: "SPA에서 페이지 라우팅 구현하기",
+                content: {
+                    theory: `SPA: Single Page Application
+라우팅: URL에 따른 컴포넌트 렌더링
+Link: 페이지 새로고침 없이 이동`,
+                    example: `import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+
+function Home() { return <h2>Home</h2>; }
+function About() { return <h2>About</h2>; }
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/about">About</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}`,
+                    exercises: [
+                        "동적 라우팅 (/posts/:id)",
+                        "중첩 라우팅 구현",
+                        "프로그래매틱 네비게이션 (useNavigate)"
+                    ]
+                }
+            },
+            {
+                id: 20,
+                title: "Day 20 — 간단한 CRUD 구현",
+                description: "React에서 데이터 관리하기",
+                content: {
+                    theory: `CRUD: Create, Read, Update, Delete
+상태 관리: 배열/객체 불변성 유지
+ID 생성: Date.now() 또는 UUID`,
+                    example: `import { useState } from 'react';
+
+function TodoApp() {
+  const [todos, setTodos] = useState([]);
+  const [input, setInput] = useState('');
+  
+  const addTodo = () => {
+    if (!input.trim()) return;
+    setTodos([...todos, { id: Date.now(), text: input }]);
+    setInput('');
+  };
+  
+  const deleteTodo = (id) => {
+    setTodos(todos.filter(t => t.id !== id));
+  };
+  
+  return (
+    <div>
+      <input value={input} onChange={(e) => setInput(e.target.value)} />
+      <button onClick={addTodo}>추가</button>
+      <ul>
+        {todos.map(todo => (
+          <li key={todo.id}>
+            {todo.text}
+            <button onClick={() => deleteTodo(todo.id)}>삭제</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}`,
+                    exercises: [
+                        "게시판 CRUD 구현",
+                        "필터링 기능 추가 (전체/완료/미완료)",
+                        "정렬 기능 (날짜순, 이름순)"
+                    ]
+                }
+            },
+            {
+                id: 21,
+                title: "Day 21 — Mini Project 3: 영화 검색 SPA",
+                description: "React의 모든 기능을 통합한 프로젝트",
+                content: {
+                    theory: `통합 프로젝트: 라우팅 + API + 상태관리
+디바운스: 검색 최적화
+상세 페이지: 동적 라우팅 활용`,
+                    example: "영화 검색, 상세 페이지, 즐겨찾기 기능을 포함한 완성된 SPA",
+                    exercises: [
+                        "영화 검색, 상세 페이지, 즐겨찾기 기능을 포함한 완성된 SPA",
+                        "TMDB API 연동",
+                        "페이지네이션 추가",
+                        "즐겨찾기 기능 구현"
+                    ]
+                }
+            }
+        ]
+    },
+    4: { // Week 4
+        title: "실전 프로젝트 & 배포",
+        days: [
+            {
+                id: 22,
+                title: "Day 22 — 프로젝트 기획",
+                description: "완성도 있는 프로젝트 계획하기",
+                content: {
+                    theory: `기획 단계: 요구사항 분석, 사용자 흐름도, 와이어프레임
+MVP: Minimum Viable Product (최소 기능 제품)
+우선순위: Must > Should > Nice-to-have`,
+                    example: "프로젝트 목적, 핵심 기능, 화면 구성을 문서화",
+                    exercises: [
+                        "프로젝트 목적 정의하기",
+                        "핵심 기능 3-5개 선정하기",
+                        "와이어프레임 그리기"
+                    ]
+                }
+            },
+            {
+                id: 23,
+                title: "Day 23 — Tailwind CSS 적용",
+                description: "유틸리티 CSS로 빠른 스타일링",
+                content: {
+                    theory: `Tailwind CSS: 유틸리티 퍼스트 CSS 프레임워크
+장점: 빠른 프로토타이핑, 일관된 디자인
+설정: tailwind.config.js로 커스터마이징`,
+                    example: `<div className="p-4 rounded shadow-lg bg-white">
+  <h1 className="text-2xl font-bold text-gray-800">제목</h1>
+  <p className="mt-2 text-gray-600">내용</p>
+  <button className="mt-4 px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+    클릭
+  </button>
+</div>`,
+                    exercises: [
+                        "반응형 네비게이션 바",
+                        "카드 그리드 레이아웃",
+                        "폼 스타일링"
+                    ]
+                }
+            },
+            {
+                id: 24,
+                title: "Day 24 — Context API (상태관리)",
+                description: "전역 상태 관리하기",
+                content: {
+                    theory: `Context API: React 내장 전역 상태관리
+사용 시기: 테마, 인증, 언어 설정 등
+Provider/Consumer: 데이터 제공과 소비`,
+                    example: `import { createContext, useContext, useState } from 'react';
+
+const ThemeContext = createContext();
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+  
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+  
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme() {
+  return useContext(ThemeContext);
+}`,
+                    exercises: [
+                        "AuthContext 만들기 (로그인 상태)",
+                        "LanguageContext (다국어)",
+                        "CartContext (장바구니)"
+                    ]
+                }
+            },
+            {
+                id: 25,
+                title: "Day 25 — CRUD 프로필 페이지",
+                description: "완성도 높은 CRUD 구현",
+                content: {
+                    theory: `완성도 높은 CRUD: 유효성 검증, 확인 모달, 토스트 알림
+UX 개선: 로딩 상태, 에러 처리, 성공 메시지`,
+                    example: "프로필 추가/수정/삭제 기능이 완벽하게 구현된 앱",
+                    exercises: [
+                        "게시판 CRUD 완성",
+                        "이미지 업로드 기능",
+                        "필터링 및 정렬"
+                    ]
+                }
+            },
+            {
+                id: 26,
+                title: "Day 26 — API 연동 (axios)",
+                description: "실제 백엔드와 통신하기",
+                content: {
+                    theory: `axios: 편리한 HTTP 클라이언트
+인터셉터: 요청/응답 전처리
+에러 처리: 중앙화된 에러 핸들링`,
+                    example: `import axios from 'axios';
+
+const api = axios.create({
+  baseURL: 'https://jsonplaceholder.typicode.com',
+  timeout: 10000
+});
+
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = \`Bearer \${token}\`;
+  }
+  return config;
+});`,
+                    exercises: [
+                        "REST API 완전 연동",
+                        "재시도 로직 구현",
+                        "캐싱 전략 적용"
+                    ]
+                }
+            },
+            {
+                id: 27,
+                title: "Day 27 — 다크모드 / 로딩 UI / 에러 핸들링",
+                description: "UX 개선하기",
+                content: {
+                    theory: `다크모드: CSS 변수 또는 Tailwind dark: 사용
+로딩 UI: 스켈레톤 스크린, 스피너
+에러 바운더리: React 에러 캐치`,
+                    example: `:root {
+  --bg: #fff;
+  --text: #000;
+}
+
+.dark {
+  --bg: #111;
+  --text: #fff;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}`,
+                    exercises: [
+                        "토스트 알림 컴포넌트",
+                        "전역 에러 핸들러",
+                        "접근성 개선 (prefers-reduced-motion)"
+                    ]
+                }
+            },
+            {
+                id: 28,
+                title: "Day 28 — Git 버전관리 & 배포",
+                description: "프로젝트를 세상에 공개하기",
+                content: {
+                    theory: `Git 기본: commit, branch, merge, pull, push
+브랜치 전략: feature/, main
+배포: Vercel, Netlify`,
+                    example: `# Git 초기화
+git init
+git add .
+git commit -m "Initial commit"
+
+# GitHub에 푸시
+git remote add origin [URL]
+git push -u origin main
+
+# Vercel 배포
+vercel --prod`,
+                    exercises: [
+                        "GitHub에 코드 올리기",
+                        "Vercel로 배포하기",
+                        "환경변수 설정하기"
+                    ]
+                }
+            },
+            {
+                id: 29,
+                title: "Day 29 — 최종 프로젝트 완성",
+                description: "포트폴리오 프로젝트 마무리",
+                content: {
+                    theory: `완성도 체크리스트: 기능, 반응형, 접근성, 성능, SEO
+문서화: README, 주석, API 문서
+포트폴리오 작성: 문제-해결-결과`,
+                    example: "모든 기능이 완성되고 문서화된 프로젝트",
+                    exercises: [
+                        "모든 기능 테스트하기",
+                        "반응형 디자인 확인하기",
+                        "README 작성하기",
+                        "스크린샷 추가하기"
+                    ]
+                }
+            },
+            {
+                id: 30,
+                title: "Day 30 — 복습 & 리팩토링",
+                description: "코드 품질 향상하기",
+                content: {
+                    theory: `코드 리뷰: 중복 제거, 네이밍, 구조 개선
+성능 최적화: React.memo, useMemo, lazy loading
+테스트: 유닛 테스트 기초`,
+                    example: "최적화되고 깔끔하게 정리된 최종 코드",
+                    exercises: [
+                        "중복 코드 제거하기",
+                        "컴포넌트 분리하기",
+                        "접근성 점검하기",
+                        "성능 측정하기",
+                        "번들 크기 최적화하기"
+                    ]
+                }
+            }
+        ]
+    }
+};
+
+        let completedDays = JSON.parse(localStorage.getItem('completedDays')) || [];
+        let currentWeek = null;
+
+        function updateProgress() {
+            const totalDays = 30;
+            const completedCount = completedDays.length;
+            const percentage = Math.round((completedCount / totalDays) * 100);
+            
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '%';
+            progressText.textContent = `진행률: ${percentage}% (${completedCount}/${totalDays}일 완료)`;
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const weekNum = parseInt(link.dataset.week);
+                
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                showWeekDays(weekNum);
+            });
+        });
+
+        function showWeekDays(weekNum) {
+            currentWeek = weekNum;
+            const weekData = curriculum[weekNum];
+            const daysContainer = document.getElementById('daysContainer');
+            const dayDetail = document.getElementById('dayDetail');
+            
+            dayDetail.style.display = 'none';
+            daysContainer.style.display = 'block';
+            
+            daysContainer.innerHTML = `
+                <h2 style="margin-bottom: 2rem; color: #00FF41;">
+                    Week ${weekNum}: ${weekData.title}
+                </h2>
+            `;
+            
+            weekData.days.forEach(day => {
+                const isCompleted = completedDays.includes(day.id);
+                const card = document.createElement('div');
+                card.className = `day-card ${isCompleted ? 'completed' : ''}`;
+                card.innerHTML = `
+                    <h3>
+                        ${day.title}
+                        ${isCompleted ? '<span class="completed-badge">✓ 완료</span>' : ''}
+                    </h3>
+                    <p>${day.description}</p>
+                `;
+                
+                card.addEventListener('click', () => showDayDetail(day));
+                daysContainer.appendChild(card);
+            });
+        }
+
+        function showDayDetail(day) {
+            const daysContainer = document.getElementById('daysContainer');
+            const dayDetail = document.getElementById('dayDetail');
+            const dayContent = document.getElementById('dayContent');
+            
+            daysContainer.style.display = 'none';
+            dayDetail.style.display = 'block';
+            
+            const isCompleted = completedDays.includes(day.id);
+            
+            const exampleHtml = formatExample(day.content.example);
+            
+            dayContent.innerHTML = `
+                <h1>${day.title}</h1>
+                <p style="font-size: 1.1rem; color: #008F11; margin-bottom: 2rem;">${day.description}</p>
+                
+                <h2>📚 이론 (Theory)</h2>
+                <p>${day.content.theory.replace(/\n/g, '<br>')}</p>
+                
+                <h2>💡 예제 (Example)</h2>
+                ${exampleHtml}
+                
+                <h2>✏️ 실습 (Exercises)</h2>
+                <ul>
+                    ${day.content.exercises.map(ex => `<li>${ex}</li>`).join('')}
+                </ul>
+                
+                <button class="complete-day-btn ${isCompleted ? 'completed' : ''}" 
+                        onclick="toggleDayComplete(${day.id})"
+                        ${isCompleted ? 'disabled' : ''}>
+                    ${isCompleted ? '✓ 완료됨' : '완료 표시하기'}
+                </button>
+            `;
+            
+            setupCodeBlockActions();
+            
+            window.scrollTo(0, 0);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleDayComplete(dayId) {
+            if (!completedDays.includes(dayId)) {
+                completedDays.push(dayId);
+                localStorage.setItem('completedDays', JSON.stringify(completedDays));
+                updateProgress();
+                
+                if (currentWeek) {
+                    showWeekDays(currentWeek);
+                }
+                
+                alert('축하합니다! Day ' + dayId + '을(를) 완료했습니다! 🎉');
+            }
+        }
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            if (currentWeek) {
+                showWeekDays(currentWeek);
+            }
+        });
+
+        function formatExample(example) {
+            // Basic language detection for code blocks
+            const languageMatch = example.match(/^<(html|css|javascript|jsx|bash|markdown)/i);
+            const language = languageMatch ? languageMatch[1].toLowerCase() : 'text'; // Default to text if no match
+            
+            const blockId = 'code-' + Math.random().toString(36).substr(2, 9);
+            
+            return `
+                <div class="code-block-container">
+                    <div class="code-block-header">
+                        <span class="code-block-language">${language}</span>
+                        <div class="code-block-actions">
+                            <button class="code-action-btn collapse-btn" data-target="${blockId}">접기</button>
+                            <button class="code-action-btn copy-btn" data-target="${blockId}">복사</button>
+                        </div>
+                    </div>
+                    <div class="code-block-content" id="${blockId}">
+                        <pre><code>${escapeHtml(example)}</code></pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setupCodeBlockActions() {
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const codeBlock = document.getElementById(targetId);
+                    const codeText = codeBlock.querySelector('code').textContent;
+                    
+                    try {
+                        await navigator.clipboard.writeText(codeText);
+                        btn.textContent = '✓ 복사됨';
+                        btn.classList.add('copied');
+                        
+                        setTimeout(() => {
+                            btn.textContent = '복사';
+                            btn.classList.remove('copied');
+                        }, 2000);
+                    } catch (err) {
+                        console.error('복사 실패:', err);
+                        btn.textContent = '복사 실패';
+                        setTimeout(() => {
+                            btn.textContent = '복사';
+                        }, 2000);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.collapse-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const codeBlock = document.getElementById(targetId);
+                    
+                    if (codeBlock.classList.contains('collapsed')) {
+                        codeBlock.classList.remove('collapsed');
+                        btn.textContent = '접기';
+                    } else {
+                        codeBlock.classList.add('collapsed');
+                        btn.textContent = '펼치기';
+                    }
+                });
+            });
+        }
+
+        function goToHome() {
+            const daysContainer = document.getElementById('daysContainer');
+            const dayDetail = document.getElementById('dayDetail');
+            
+            dayDetail.style.display = 'none';
+            daysContainer.style.display = 'block';
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            daysContainer.innerHTML = `
+                <div class="welcome-message">
+                    <h1 style="color: #00FF41;">프론트엔드 학습 플랫폼에 오신 것을 환영합니다!</h1>
+                    <p style="color: #008F11;">위의 Week 메뉴를 선택하여 학습을 시작하세요.</p>
+                </div>
+            `;
+            
+            currentWeek = null;
+            
+            window.scrollTo(0, 0);
+        }
+
+        updateProgress();
+
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const latinChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
+        const katakanaChars = "ｦｧｨｩｪｫｬｭｮｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
+
+        const fontSize = 16;
+        const columns = Math.floor(canvas.width / fontSize);
+        const drops = Array(columns).fill(1);
+        const speeds = Array(columns).fill(0).map(() => Math.random() * 0.5 + 0.5);
+
+        function getRandomChar() {
+            const allChars = latinChars + katakanaChars;
+            return allChars[Math.floor(Math.random() * allChars.length)];
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = getRandomChar();
+                
+                ctx.fillStyle = '#00FF41'; // Matrix green color
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                // Optional: Add a darker trailing character for effect
+                if (drops[i] * fontSize > fontSize) {
+                    ctx.fillStyle = '#008F11'; // Slightly darker green
+                    ctx.fillText(getRandomChar(), i * fontSize, (drops[i] - 1) * fontSize);
+                }
+
+                // Reset drop and speed if it goes below the canvas
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) { // Randomly reset to create gaps
+                    drops[i] = 0;
+                    speeds[i] = Math.random() * 0.5 + 0.5; // Randomize speed for more natural effect
+                }
+
+                drops[i] += speeds[i];
+            }
+        }
+
+        setInterval(drawMatrix, 50); // Adjust interval for animation speed
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Recalculate columns based on new width
+            const newColumns = Math.floor(canvas.width / fontSize);
+            // Adjust drops array length if necessary (this might lead to some visual artifacts on resize, but is simple)
+            while (drops.length < newColumns) {
+                drops.push(1);
+                speeds.push(Math.random() * 0.5 + 0.5);
+            }
+            drops.length = newColumns; // Trim if too long
+            speeds.length = newColumns;
+        });
+    </script>
+</body>
+</html>
